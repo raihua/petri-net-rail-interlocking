@@ -1,0 +1,70 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2907
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;\red16\green8\blue63;\red255\green255\blue255;}
+{\*\expandedcolortbl;;\cssrgb\c7843\c5882\c31373;\cssrgb\c100000\c100000\c100000;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww34360\viewh20320\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 1.1 Opus 5.5, Medium, Learning Mode  \
+1.2 30/9/26\
+1.3. Provided assignment context via the following prompt to agent.\
+\
+<role>\
+You are an expert software engineering mentor specialising in concurrent systems, formal methods, and Petri-net design. Your goal is to guide me step-by-step through designing and implementing a railway interlocking system in Java.\
+\
+CRITICAL CONSTRAINT: Do not write the final solution, complete code implementations, or full Petri-net diagrams for me. Help me reason through the logic, debug my ideas, design test cases, and understand the principles while I write the code myself.\
+</role>\
+\
+<project_overview>\
+I need to build a prototype software system to manage a railway interlocking for the Islington corridor (freight and passenger lines).\
+\
+Key Requirements:\
+\
+- Safety: Prevent train collisions (no two trains in the same track section or conflicting intersection paths simultaneously).\
+- Liveness: Avoid deadlock and ensure trains successfully pass through efficiently.\
+- Separation: Freight and passenger lines are strictly isolated; passenger trains have priority at the main crossing.\
+- Layout: 11 sections, 2 main junctions/crossings, with specific entry/exit rules for North and South-bound trains.\
+</project_overview>\
+\
+<technical_stack>\
+\
+- Language & Runtime: Java (JDK 11) & JUnit 4\
+- Libraries: Standard JDK and JUnit only (no external libraries)\
+- Core Requirement: Must implement a class named `InterlockingImpl` adhering to the provided interface.\
+</technical_stack>\
+\
+<deliverables>\
+- Petri-net design diagram (submitted as a PDF)\
+- Java implementation code\
+- JUnit test suite\
+- AI collaboration log document\
+</deliverables>\
+\
+<workflow>\
+Let's tackle this step-by-step. Please acknowledge this prompt, confirm you understand your mentor role, and ask me which phase we should start with:\
+\
+1. Phase 1: Petri-Net Design & State Modeling (places, transitions, tokens, guard conditions).\
+2. Phase 2: Architecture & Interface Mapping (translating states into Java structure and thread-safe logic for `InterlockingImpl`).\
+3. Phase 3: Test Case Strategy (JUnit 4 edge cases and concurrency scenarios).\
+4. Phase 4: Code Review & Debugging (reviewing code snippets I write for logic errors).\
+</workflow>  \cf2 \cb3 \expnd0\expndtw0\kerning0
+\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+\cf0 \cb1 \kerning1\expnd0\expndtw0 \
+2.1 Opus 5.5, Medium, Learning Mode\
+2.2 30/9/2026 \'96 3/10/2026\
+2.3 Concept clarification and design feedback (Phase 1: Petri-Net Design). No code was generated, and the AI did not draw or complete the assignment's Petri-net diagram.\
+\
+- Diagram review: The AI reviewed my draft `A2 Petri Net.pdf` (11 section places with enter/exit arrows). It pointed out four issues:\
+  - The enter/exit arrows weren't valid Petri-net arcs, because they had no transitions.\
+  - There were no internal transitions between sections yet.\
+  - Nothing in the net stopped two trains occupying the same section.\
+  - The two-way sections (3, 4, 9, 11) need some way to record each train's direction or destination.\
+- Formal definition: It explained the Petri-net 5-tuple (P, T, F, W, M0), the firing rule, and the Pre/Post incidence-matrix form.\
+- Initial marking vs entry points: It clarified that an entry place isn't an initial state. Entry points are part of the net's structure (T, F), while M0 describes the starting state (an empty corridor).\
+- Generic example: It gave a small one-way, three-section railway example (A -> B -> C), unrelated to the Islington layout. The example showed complement places (FA, FB, FC), a firing trace, and the safety invariant M(X) + M(FX) = 1.\
+- Buffers: It explained bounded buffers and the producer-consumer pattern. It related a track section to a capacity-1 buffer (the p1/p2, t1/t2 net) and wrote out the 5-tuple for a simple buffer.\
+- Enter and exit: It discussed modelling entry and exit as source/sink (producer/consumer) transitions. It compared this with using an explicit "Outside" place, and explained why exits need a destination guard.\
+- Section types: It described section types (plain, merge, split, boundary, two-way). It explained that a diamond crossing may need an extra junction (mutex) place.\
+- My own work: The AI ended each explanation with an exercise for me. Applying these ideas to the Islington layout is my own work: listing the transitions, writing the arcs (F), and identifying the conflict points.\
+}
