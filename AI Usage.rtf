@@ -77,4 +77,14 @@ Let's tackle this step-by-step. Please acknowledge this prompt, confirm you unde
 - Complement place method: Using the same door/alarm example, it showed how to replace an inhibitor arc with a complement place tested by a read arc (self-loop), why the token must be returned, why every transition changing the original place must also update its complement, and why the method requires bounded places.\
 - Debugging token build-up: I reported that a place in my net could hold 2 tokens even though every arc had weight 1, and that bounding the entry section did not bound later sections. Using a generic A -> B -> C trace, the AI explained that arc weight is not capacity, that each place needs its own complement place, and gave a checklist for verifying every transition into and out of a section.\
 - My own work: The AI ended each explanation with an exercise on a generic example. Applying priority to the Islington main crossing, and adding complement places (buffers) to every section of my net, was my own work.\
+\
+4.1 Opus 5.5, Medium, Learning Mode\
+4.2 15/10/2026\
+4.3 Concept clarification (Phase 1: Petri-Net Design). Note: this entry was written by the AI (Claude Opus 5.5) at my request, summarising the session. No code was generated, and the AI did not draw or complete the assignment's Petri-net diagram.\
+\
+- Prompt: I had built separate Petri nets for forward and backward train movement and asked for tips and guidelines on combining them, because of problems when two trains approach from opposite directions.\
+- Combining nets: The AI explained place fusion (a place for the same physical section must become one shared place, with exactly one Free/complement place per section), keeping transitions for each direction separate while they compete for the shared resources, extending the invariant if direction-specific occupancy places are used (e.g. M(S_north) + M(S_south) + M(Free) = 1), and focusing on sections used by both directions.\
+- Head-on deadlock: Using a generic two-section example (A-B, not my layout), it showed how two opposing trains each holding one section and waiting for the other's reach a dead marking. It explained this as a liveness problem rather than a safety bug, and related it to the four Coffman deadlock conditions.\
+- Strategies: It listed strategies to research and choose between (route reservation, direction lock, admission control, stopping trains before the shared stretch), with the deadlock condition each one breaks and its general Petri-net shape. It also suggested a JUnit test idea for checking two opposing trains both eventually exit.\
+- My own work: The AI ended with exercises for me: identifying the shared sections in my nets, finding where opposing trains could meet, and choosing a strategy. Applying these to the Islington layout is my own work.\
 }
