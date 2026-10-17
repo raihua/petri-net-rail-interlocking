@@ -24,5 +24,4 @@ public class InterlockingImpl implements Interlocking {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getTrain'");
     }
-    
 }
