@@ -25,3 +25,40 @@ public class InterlockingImpl implements Interlocking {
         throw new UnsupportedOperationException("Unimplemented method 'getTrain'");
     }
 }
+
+class Place {
+    String name;
+    int tokenCount;
+
+    Place(String name, int tokenCount) {
+        this.name = name;
+        this.tokenCount = tokenCount;
+    }
+
+    public void addTokens(int tokenCount) throws IllegalArgumentException {
+        try {
+            if (tokenCount < 0) {
+                throw new IllegalArgumentException("Add: token count cannot be negative");
+            }
+            this.tokenCount += tokenCount;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void removeTokens(int tokenCount) throws IllegalStateException {
+        try {
+            if (tokenCount - this.tokenCount < 0) {
+                throw new IllegalArgumentException("State Error: place doesn't have enough tokens to consume");
+            }
+
+            if (tokenCount < 0) {
+                throw new IllegalArgumentException("Arg Error: token count cannot be negative");
+            }
+
+            this.tokenCount -= tokenCount;
+        } catch (Exception e) {
+            e.printStackTrace(); 
+        }
+    }
+}
