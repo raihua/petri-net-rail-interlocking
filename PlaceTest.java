@@ -1,5 +1,4 @@
 import static org.junit.Assert.assertEquals; // Static import for clean assertions
-import org.junit.Before;
 import org.junit.Test;
 
 public class PlaceTest {
