@@ -1,3 +1,7 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Set;
+
 public class InterlockingImpl implements Interlocking {
 
     @Override
@@ -52,5 +56,34 @@ class Place {
         }
 
         this.tokenCount -= tokenCount;
+    }
+
+}
+
+class Transition {
+    String name;
+    HashMap<Place, Integer> inputArcs;
+    HashMap<Place, Integer> outputArcs;
+    boolean isEnabled;
+
+    Transition(String name, HashMap<Place, Integer> inputArcs, HashMap<Place, Integer> outputArcs) {
+        this.name = name;
+        this.inputArcs = inputArcs;
+        this.outputArcs = outputArcs;
+        this.isEnabled = false;
+    }
+
+    public boolean isEnabled() {
+        Set<Place> inputPlaces = inputArcs.keySet();
+
+        for (Place p : inputPlaces) {
+            if (p.tokenCount != inputArcs.get(p)) {
+                this.isEnabled = false;
+                return false;
+            }
+        }
+
+        this.isEnabled = true;
+        return true;
     }
 }
