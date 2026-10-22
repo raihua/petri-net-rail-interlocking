@@ -86,4 +86,25 @@ class Transition {
         this.isEnabled = true;
         return true;
     }
+
+    public void fire() {
+        if (!isEnabled()) {
+            return;
+        }
+
+        Set<Place> inputPlaces = inputArcs.keySet();
+
+        for (Place p : inputPlaces) {
+            int pWeight = inputArcs.get(p);
+            p.removeTokens(pWeight);
+        }
+
+        Set<Place> outputPlaces = outputArcs.keySet();
+
+
+        for (Place p : outputPlaces) {
+            int pWeight = outputArcs.get(p);
+            p.addTokens(pWeight);
+        }
+    }
 }

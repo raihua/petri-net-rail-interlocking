@@ -52,4 +52,37 @@ public class TransitionTest {
 
         assertFalse(T_3to7_S.isEnabled());
     }
+
+    @Test 
+    public void fire_success() {
+        HashMap<Place, Integer> inputArcs = new HashMap<Place, Integer>();
+        HashMap<Place, Integer> outputArcs = new HashMap<Place, Integer>();
+        Place P3 = new Place("P3_S", 1);
+        inputArcs.put(P3, 1);
+        Place P7 = new Place( "P7_S", 0);
+        outputArcs.put(P7, 1);
+        Transition T_3to7_S = new Transition("T_3to7_S", inputArcs, outputArcs);
+
+        T_3to7_S.fire();
+
+        assertFalse(T_3to7_S.isEnabled());
+        assertEquals(1, P7.tokenCount);
+    }
+
+
+    @Test 
+    public void fire_fail() {
+        HashMap<Place, Integer> inputArcs = new HashMap<Place, Integer>();
+        HashMap<Place, Integer> outputArcs = new HashMap<Place, Integer>();
+        Place P3 = new Place("P3_S", 0);
+        inputArcs.put(P3, 1);
+        Place P7 = new Place( "P7_S", 0);
+        outputArcs.put(P7, 1);
+        Transition T_3to7_S = new Transition("T_3to7_S", inputArcs, outputArcs);
+
+        T_3to7_S.fire();
+
+        assertFalse(T_3to7_S.isEnabled());
+        assertEquals(0, P7.tokenCount);
+    }
 }
