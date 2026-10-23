@@ -77,7 +77,7 @@ class Transition {
         Set<Place> inputPlaces = inputArcs.keySet();
 
         for (Place p : inputPlaces) {
-            if (p.tokenCount != inputArcs.get(p)) {
+            if (p.tokenCount < inputArcs.get(p)) {
                 this.isEnabled = false;
                 return false;
             }
