@@ -23,7 +23,7 @@ public class PlaceTest {
         p1.addTokens(-1);
     }
 
-    @Test (expected = IllegalArgumentException.class)
+    @Test
     public void removeTokens_1() {
         Place p1 = new Place("1", 2);
         p1.removeTokens(1);
