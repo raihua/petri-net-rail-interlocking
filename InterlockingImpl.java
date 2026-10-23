@@ -3,6 +3,15 @@ import java.util.HashMap;
 import java.util.Set;
 
 public class InterlockingImpl implements Interlocking {
+    HashMap<String, Place> trainLocations;
+    ArrayList<Place> places;
+    ArrayList<Transition> transitions;
+
+
+    InterlockingImpl() {
+        this.trainLocations = new HashMap<String, Place>();
+        this.places = new ArrayList<Place>();
+    }
 
     @Override
     public void addTrain(String trainName, int entryTrackSection, int destinationTrackSection)
@@ -30,12 +39,23 @@ public class InterlockingImpl implements Interlocking {
     }
 }
 
-class Place {
+class Node {
     String name;
+
+    Node(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+}
+
+class Place extends Node {
     int tokenCount;
 
     Place(String name, int tokenCount) {
-        this.name = name;
+        super(name);
         this.tokenCount = tokenCount;
     }
 
@@ -60,14 +80,13 @@ class Place {
 
 }
 
-class Transition {
-    String name;
+class Transition extends Node {
     HashMap<Place, Integer> inputArcs;
     HashMap<Place, Integer> outputArcs;
     boolean isEnabled;
 
     Transition(String name, HashMap<Place, Integer> inputArcs, HashMap<Place, Integer> outputArcs) {
-        this.name = name;
+        super(name);
         this.inputArcs = inputArcs;
         this.outputArcs = outputArcs;
         this.isEnabled = false;
