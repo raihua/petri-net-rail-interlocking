@@ -7,7 +7,7 @@ import java.util.HashMap;
 
 import org.junit.Test;
 
-public class TransitionTest {
+public class Transition_Test {
     @Test
     public void constructor() {
         HashMap<Place, Integer> inputArcs = new HashMap<Place, Integer>();

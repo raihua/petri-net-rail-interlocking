@@ -1,7 +1,7 @@
 import static org.junit.Assert.assertEquals; // Static import for clean assertions
 import org.junit.Test;
 
-public class PlaceTest {
+public class Place_Test {
     @Test
     public void contructor() {
         Place p1 = new Place("1", 2);
