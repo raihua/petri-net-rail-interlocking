@@ -4,34 +4,39 @@ import java.util.LinkedHashMap;
 import java.util.Set;
 
 public class InterlockingImpl implements Interlocking {
-    HashMap<String, Place> trainLocations;
-    LinkedHashMap<String, Place> places;
+    HashMap<String, Section> trainLocations;
+    HashMap<String, Section> trainDestinations;
+    HashMap<Integer, Section> places;
     ArrayList<Transition> transitions;
 
 
     InterlockingImpl() {
-        this.trainLocations = new HashMap<String, Place>();
-        this.places = new LinkedHashMap<String, Place>();
+        this.trainLocations = new HashMap<String, Section>();
+        this.trainDestinations = new HashMap<String, Section>();
+        this.places = new HashMap<Integer, Section>();
         this.transitions = new ArrayList<Transition>();
         buildPetriNet();
     }
 
     public void buildPetriNet() {
         Place P1_S = new Place("P1_S", 0);
-        Place P5_S = new Place("P5_S", 0);
-        Place P9_S = new Place("P9_S", 0);
-        
-        this.places.put("1", P1_S);
-        this.places.put("5", P5_S);
-        this.places.put("9", P9_S);
-
         Place F1 = new Place("F1", 1);
+        Place P5_S = new Place("P5_S", 0);
+        Place P5_N = new Place("P5_N", 0);
         Place F5 = new Place("F5", 1);
+        Place P9_S = new Place("P9_S", 0);
+        Place P9_N = new Place("P9_N", 0);
         Place F9 = new Place("F9", 1);
 
-        this.places.put("F1", F1);
-        this.places.put("F5", F5);
-        this.places.put("F9", F9);
+        Section section1 = new Section(null, P1_S, F1);
+        Section section5 = new Section(P5_N, P5_S, F5);
+        Section section9 = new Section(P9_N, P9_S, F9);
+
+        this.places.put(1, section1);
+        this.places.put(5, section5);
+        this.places.put(9, section9);
+
+
 
         Transition T_in1_S = new Transition("T_in1_S");
         T_in1_S.addInputArc(F1, 1);
@@ -65,8 +70,13 @@ public class InterlockingImpl implements Interlocking {
     @Override
     public void addTrain(String trainName, int entryTrackSection, int destinationTrackSection)
             throws IllegalArgumentException, IllegalStateException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'addTrain'");
+                Section entrySection = this.places.get(entryTrackSection);
+                Section exitSection = this.places.get(destinationTrackSection);
+
+                this.trainLocations.put(trainName, entrySection);
+                this.trainDestinations.put(trainName, exitSection);
+
+                
     }
 
     @Override
@@ -85,6 +95,18 @@ public class InterlockingImpl implements Interlocking {
     public int getTrain(String trainName) throws IllegalArgumentException {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getTrain'");
+    }
+}
+
+class Section {
+    Place northPlace;
+    Place southPlace;
+    Place freePlace;
+
+    Section(Place northPlace, Place southPlace, Place freePlace) {
+        this.northPlace = northPlace;
+        this.southPlace = southPlace;
+        this.freePlace = freePlace;
     }
 }
 
