@@ -1,17 +1,65 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
 public class InterlockingImpl implements Interlocking {
     HashMap<String, Place> trainLocations;
-    ArrayList<Place> places;
+    LinkedHashMap<String, Place> places;
     ArrayList<Transition> transitions;
 
 
     InterlockingImpl() {
         this.trainLocations = new HashMap<String, Place>();
-        this.places = new ArrayList<Place>();
+        this.places = new LinkedHashMap<String, Place>();
         this.transitions = new ArrayList<Transition>();
+        buildPetriNet();
+    }
+
+    public void buildPetriNet() {
+        Place P1_S = new Place("P1_S", 0);
+        Place P5_S = new Place("P5_S", 0);
+        Place P9_S = new Place("P9_S", 0);
+        
+        this.places.put("1", P1_S);
+        this.places.put("5", P5_S);
+        this.places.put("9", P9_S);
+
+        Place F1 = new Place("F1", 1);
+        Place F5 = new Place("F5", 1);
+        Place F9 = new Place("F9", 1);
+
+        this.places.put("F1", F1);
+        this.places.put("F5", F5);
+        this.places.put("F9", F9);
+
+        Transition T_in1_S = new Transition("T_in1_S");
+        T_in1_S.addInputArc(F1, 1);
+        T_in1_S.addOutputArc(P1_S, 1);
+
+        this.transitions.add(T_in1_S);
+
+        Transition T_1to5_S = new Transition("T_1to5_S");
+        T_1to5_S.addInputArc(P1_S, 1);
+        T_1to5_S.addInputArc(F5, 1);
+        T_1to5_S.addOutputArc(P5_S, 1);
+        T_1to5_S.addOutputArc(F1, 1);
+
+        this.transitions.add(T_1to5_S);
+
+        Transition T_5to9_S = new Transition("T_5to9_S");
+        T_5to9_S.addInputArc(P5_S, 1);
+        T_5to9_S.addInputArc(F9, 1);
+        T_5to9_S.addOutputArc(P9_S, 1);
+        T_5to9_S.addOutputArc(F5, 1);
+
+        this.transitions.add(T_5to9_S);
+
+        Transition T_out9_S = new Transition("T_out9_S");
+        T_out9_S.addInputArc(P9_S, 1);
+        T_out9_S.addOutputArc(F9, 1);
+
+        this.transitions.add(T_out9_S);
     }
 
     @Override
@@ -85,10 +133,18 @@ class Transition extends Node {
     HashMap<Place, Integer> inputArcs;
     HashMap<Place, Integer> outputArcs;
 
-    Transition(String name, HashMap<Place, Integer> inputArcs, HashMap<Place, Integer> outputArcs) {
+    Transition(String name) {
         super(name);
-        this.inputArcs = inputArcs;
-        this.outputArcs = outputArcs;
+        this.inputArcs = new HashMap<Place, Integer>();
+        this.outputArcs = new HashMap<Place, Integer>();
+    }
+
+    public void addInputArc(Place place, Integer weight) {
+        this.inputArcs.put(place, weight);
+    }
+
+    public void addOutputArc(Place place, Integer weight) {
+        this.outputArcs.put(place, weight);
     }
 
     public boolean isEnabled() {
