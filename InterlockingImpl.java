@@ -11,6 +11,7 @@ public class InterlockingImpl implements Interlocking {
     InterlockingImpl() {
         this.trainLocations = new HashMap<String, Place>();
         this.places = new ArrayList<Place>();
+        this.transitions = new ArrayList<Transition>();
     }
 
     @Override
@@ -83,13 +84,11 @@ class Place extends Node {
 class Transition extends Node {
     HashMap<Place, Integer> inputArcs;
     HashMap<Place, Integer> outputArcs;
-    boolean isEnabled;
 
     Transition(String name, HashMap<Place, Integer> inputArcs, HashMap<Place, Integer> outputArcs) {
         super(name);
         this.inputArcs = inputArcs;
         this.outputArcs = outputArcs;
-        this.isEnabled = false;
     }
 
     public boolean isEnabled() {
@@ -97,18 +96,16 @@ class Transition extends Node {
 
         for (Place p : inputPlaces) {
             if (p.tokenCount < inputArcs.get(p)) {
-                this.isEnabled = false;
                 return false;
             }
         }
 
-        this.isEnabled = true;
         return true;
     }
 
-    public void fire() {
+    public boolean fire() {
         if (!isEnabled()) {
-            return;
+            return false;
         }
 
         Set<Place> inputPlaces = inputArcs.keySet();
@@ -125,5 +122,7 @@ class Transition extends Node {
             int pWeight = outputArcs.get(p);
             p.addTokens(pWeight);
         }
+
+        return true;
     }
 }
