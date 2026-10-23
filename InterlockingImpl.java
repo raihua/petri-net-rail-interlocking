@@ -68,12 +68,12 @@ class Place extends Node {
     }
 
     public void removeTokens(int tokenCount) throws IllegalArgumentException {
-        if (this.tokenCount - tokenCount < 0) {
-            throw new IllegalArgumentException("State Error: place doesn't have enough tokens to consume");
-        }
-
         if (tokenCount < 0) {
             throw new IllegalArgumentException("Arg Error: token count cannot be negative");
+        }
+        
+        if (this.tokenCount - tokenCount < 0) {
+            throw new IllegalArgumentException("State Error: place doesn't have enough tokens to consume");
         }
 
         this.tokenCount -= tokenCount;
