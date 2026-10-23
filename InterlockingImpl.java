@@ -6,14 +6,11 @@ public class InterlockingImpl implements Interlocking {
     HashMap<String, Place> trainLocations;
     ArrayList<Place> places;
     ArrayList<Transition> transitions;
-    HashMap<Node, Node> arcs;
-
 
 
     InterlockingImpl() {
         this.trainLocations = new HashMap<String, Place>();
         this.places = new ArrayList<Place>();
-        this.arcs = new HashMap<Node, Node>();
     }
 
     @Override
@@ -51,24 +48,6 @@ class Node {
 
     public String getName() {
         return this.name;
-    }
-}
-
-class Arc {
-    Node from;
-    Node to;
-
-    Arc(Node from, Node to) {
-        this.from = from;
-        this.to = to;
-    }
-
-    public Node getFromNode() {
-        return this.from;
-    }
-
-    public Node getToNode() {
-        return this.to;
     }
 }
 
