@@ -39,7 +39,7 @@ public class InterlockingImpl implements Interlocking {
         Place P7_S = new Place("P7_S", 0);
         Place P7_N = new Place("P7_N", 0);
         Place F7 = new Place("F7", 1);
-        Place P8_S = new Place("F8_S", 0);
+        Place P8_S = new Place("P8_S", 0);
         Place F8 = new Place("F8", 1);
         Place P9_S = new Place("P9_S", 0);
         Place P9_N = new Place("P9_N", 0);
