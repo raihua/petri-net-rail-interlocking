@@ -78,6 +78,7 @@ public class InterlockingImpl implements Interlocking {
 
 
         Transition T_in1_S = new Transition("T_in1_S");
+        T_in1_S.addInputArc(F1F6, 1);
         T_in1_S.addInputArc(F1, 1);
         T_in1_S.addOutputArc(P1_S, 1);
         this.transitions.add(T_in1_S);
