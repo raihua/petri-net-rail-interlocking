@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Set;
 
 public class InterlockingImpl implements Interlocking {
+    HashMap<Integer, Section> intToSection;
     HashMap<String, Section> trainLocations;
     HashMap<String, Section> trainDestinations;
     HashMap<Integer, Section> places;
@@ -12,11 +13,12 @@ public class InterlockingImpl implements Interlocking {
 
 
     InterlockingImpl() {
-        this.trainLocations = new HashMap<String, Section>();
-        this.trainDestinations = new HashMap<String, Section>();
-        this.places = new HashMap<Integer, Section>();
+        this.intToSection = new HashMap<>();
+        this.trainLocations = new HashMap<>();
+        this.trainDestinations = new HashMap<>();
+        this.places = new HashMap<>();
         this.crossingFree = null;
-        this.transitions = new ArrayList<Transition>();
+        this.transitions = new ArrayList<>();
         buildPetriNet();
     }
 
@@ -50,6 +52,8 @@ public class InterlockingImpl implements Interlocking {
         Place P11_N = new Place("P11_N", 0);
         Place F11 = new Place("F11", 1);
         Place F1F6 = new Place("F1_F6", 2);
+        Place L_3_11 = new Place("L_3_11", 1);
+
 
         Section section1 = new Section(null, P1_S, F1);
         Section section2 = new Section(P2_N, null, F2);
@@ -162,6 +166,7 @@ public class InterlockingImpl implements Interlocking {
 
         Transition T_in3_S = new Transition("T_in3_S");
         T_in3_S.addInputArc(F3, 1);
+        T_in3_S.addInputArc(L_3_11, 1);
         T_in3_S.addOutputArc(P3_S, 1);
         this.transitions.add(T_in3_S);
 
@@ -181,11 +186,13 @@ public class InterlockingImpl implements Interlocking {
 
         Transition T_out11_S = new Transition("T_out11_S");
         T_out11_S.addInputArc(P11_S, 1);
+        T_out11_S.addOutputArc(L_3_11, 1);
         T_out11_S.addOutputArc(F11, 1);
         this.transitions.add(T_out11_S);
 
         Transition T_in11_N = new Transition("T_in11_N");
         T_in11_N.addInputArc(F11, 1);
+        T_in11_N.addInputArc(L_3_11, 1);
         T_in11_N.addOutputArc(P11_N, 1);
         this.transitions.add(T_in11_N);
 
@@ -206,12 +213,14 @@ public class InterlockingImpl implements Interlocking {
         Transition T_out3_N = new Transition("T_out3_N");
         T_out3_N.addInputArc(P3_N, 1);
         T_out3_N.addOutputArc(F3, 1);
+        T_out3_N.addOutputArc(L_3_11, 1);
         this.transitions.add(T_out3_N);
 
         Transition T_3to4_S = new Transition("T_3to4_S");
         T_3to4_S.addInputArc(F4, 1);
         T_3to4_S.addInputArc(F1F6, 2);
         T_3to4_S.addInputArc(P3_S, 1);
+        T_3to4_S.addOutputArc(L_3_11, 1);
         T_3to4_S.addOutputArc(F3, 1);
         T_3to4_S.addOutputArc(P4_S, 1);
         this.transitions.add(T_3to4_S);
@@ -230,6 +239,7 @@ public class InterlockingImpl implements Interlocking {
         Transition T_4to3_N = new Transition("T_4to3_N");
         T_4to3_N.addInputArc(P4_N, 1);
         T_4to3_N.addInputArc(F1F6, 2);
+        T_4to3_N.addInputArc(L_3_11, 1);
         T_4to3_N.addInputArc(F3, 1);
         T_4to3_N.addOutputArc(F4, 1);
         T_4to3_N.addOutputArc(P3_N, 1);
