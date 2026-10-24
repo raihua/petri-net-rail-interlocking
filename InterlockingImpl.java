@@ -159,6 +159,82 @@ public class InterlockingImpl implements Interlocking {
         T_6to2_N.addOutputArc(P2_N, 1);
         this.transitions.add(T_6to2_N);
 
+        Transition T_in3_S = new Transition("T_in3_S");
+        T_in3_S.addInputArc(F3, 1);
+        T_in3_S.addOutputArc(P3_S, 1);
+        this.transitions.add(T_in3_S);
+
+        Transition T_3to7_S = new Transition("T_3to7_S");
+        T_3to7_S.addInputArc(P3_S, 1);
+        T_3to7_S.addInputArc(F7, 1);
+        T_3to7_S.addOutputArc(P7_S, 1);
+        T_3to7_S.addOutputArc(F3, 1);
+        this.transitions.add(T_3to7_S);
+
+        Transition T_7to11_S = new Transition("T_7to11_S");
+        T_7to11_S.addInputArc(P7_S, 1);
+        T_7to11_S.addInputArc(F11, 1);
+        T_7to11_S.addOutputArc(F7, 1);
+        T_7to11_S.addOutputArc(P11_S, 1);
+        this.transitions.add(T_7to11_S);
+
+        Transition T_out11_S = new Transition("T_out11_S");
+        T_out11_S.addInputArc(P11_S, 1);
+        T_out11_S.addOutputArc(F11, 1);
+        this.transitions.add(T_out11_S);
+
+        Transition T_in11_N = new Transition("T_in11_N");
+        T_in11_N.addInputArc(F11, 1);
+        T_in11_N.addOutputArc(P11_N, 1);
+        this.transitions.add(T_in11_N);
+
+        Transition T_11to7_N = new Transition("T_11to7_N");
+        T_11to7_N.addInputArc(P11_N, 1);
+        T_11to7_N.addInputArc(F7, 1);
+        T_11to7_N.addOutputArc(F11, 1);
+        T_11to7_N.addOutputArc(P7_N, 1);
+        this.transitions.add(T_11to7_N);
+
+        Transition T_7to3_N = new Transition("T_7to3_N");
+        T_7to3_N.addInputArc(P7_N, 1);
+        T_7to3_N.addInputArc(F3, 1);
+        T_7to3_N.addOutputArc(P3_N, 1);
+        T_7to3_N.addOutputArc(F7, 1);
+        this.transitions.add(T_7to3_N);
+
+        Transition T_out3_N = new Transition("T_out3_N");
+        T_out3_N.addInputArc(P3_N, 1);
+        T_out3_N.addOutputArc(F3, 1);
+        T_out3_N.addOutputArc(F1F6, 2);
+        this.transitions.add(T_out3_N);
+
+        Transition T_3to4_S = new Transition("T_3to4_S");
+        T_3to4_S.addInputArc(F4, 1);
+        T_3to4_S.addInputArc(F1F6, 2);
+        T_3to4_S.addInputArc(P3_S, 1);
+        T_3to4_S.addOutputArc(F3, 1);
+        T_3to4_S.addOutputArc(P4_S, 1);
+        this.transitions.add(T_3to4_S);
+
+        Transition T_out4_S = new Transition("T_out4_S");
+        T_out4_S.addInputArc(P4_S, 1);
+        T_out4_S.addOutputArc(F1F6, 2);
+        T_out4_S.addOutputArc(F4, 1);
+        this.transitions.add(T_out4_S);
+
+        Transition T_in4_N = new Transition("T_in4_N");
+        T_in4_N.addInputArc(F4, 1);
+        T_in4_N.addOutputArc(P4_N, 1);
+        this.transitions.add(T_in4_N);
+
+        Transition T_4to3_N = new Transition("T_4to3_N");
+        T_4to3_N.addInputArc(P4_N, 1);
+        T_4to3_N.addInputArc(F1F6, 2);
+        T_4to3_N.addInputArc(F3, 1);
+        T_4to3_N.addOutputArc(F4, 1);
+        T_4to3_N.addOutputArc(P3_N, 1);
+        this.transitions.add(T_4to3_N);
+
         
     }
 
