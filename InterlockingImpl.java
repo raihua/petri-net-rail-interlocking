@@ -206,7 +206,6 @@ public class InterlockingImpl implements Interlocking {
         Transition T_out3_N = new Transition("T_out3_N");
         T_out3_N.addInputArc(P3_N, 1);
         T_out3_N.addOutputArc(F3, 1);
-        T_out3_N.addOutputArc(F1F6, 2);
         this.transitions.add(T_out3_N);
 
         Transition T_3to4_S = new Transition("T_3to4_S");
@@ -234,6 +233,7 @@ public class InterlockingImpl implements Interlocking {
         T_4to3_N.addInputArc(F3, 1);
         T_4to3_N.addOutputArc(F4, 1);
         T_4to3_N.addOutputArc(P3_N, 1);
+        T_4to3_N.addOutputArc(F1F6, 2);
         this.transitions.add(T_4to3_N);
 
         
