@@ -173,4 +173,23 @@ public class InterlockingImpl_Test {
         assertEquals("Train302", program.getSection(3));
         assertNull(program.getSection(11));
     }
+
+    @Test 
+    public void moveTrainToSection03TransitionOk55() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train420", 4, 3);
+        program.addTrain("Train421", 1, 9);
+        program.addTrain("Train422", 10, 2);
+        program.moveTrains(new String[]{"Train422"});
+        program.addTrain("Train423", 11, 3);
+        program.moveTrains(new String[]{"Train423"});
+        program.addTrain("Train424", 11, 3);
+        int moved = program.moveTrains(new String[] { "Train420", "Train421", "Train422", "Train423", "Train424" });
+        assertEquals(2, moved);
+        assertEquals(4, program.getTrain("Train420"));
+        assertEquals(5, program.getTrain("Train421"));
+        assertEquals(2, program.getTrain("Train422"));
+        assertEquals(3, program.getTrain("Train423"));
+        assertEquals(11, program.getTrain("Train424"));
+    }
 }
