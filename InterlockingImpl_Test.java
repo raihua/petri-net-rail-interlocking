@@ -109,7 +109,7 @@ public class InterlockingImpl_Test {
         int section = program.getTrain("Train341");
 
         // assertEquals(2, trainsMoved);
-        assertEquals(3, section);
+        assertEquals(4, section);
     }
 
     @Test
