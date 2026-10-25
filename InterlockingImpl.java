@@ -300,6 +300,7 @@ public class InterlockingImpl implements Interlocking {
 
         LinkedHashSet<String> trainsToMove = new LinkedHashSet<>();
 
+        // Check train names
         for (String trainName : trainNames) {
             Train existing = this.trains.get(trainName);
 
@@ -316,6 +317,7 @@ public class InterlockingImpl implements Interlocking {
 
         int trainsMoved = 0;
 
+        // Trains at destinations exit here
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
 
@@ -327,24 +329,28 @@ public class InterlockingImpl implements Interlocking {
             }
         }
 
+        // Count how many trains are heading to each section
         HashMap<Integer, Integer> trainsHeadingFor = new HashMap<>();
-
-        ArrayList<Train> canMove = new ArrayList<>();
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
-            if (train.isInCorridor()
-                    && this.transitions.get(train.nextTransitionName()).isEnabled()) {
-                canMove.add(train);
-                // Key - next section, value - sum up
+            if (train.isInCorridor()) {
                 trainsHeadingFor.merge(train.nextSection(), 1, Integer::sum);
             }
         }
 
-        // Fire transitions and skip any two heading for the same section
-        for (Train train : canMove) {
+        // Fire trains in list order
+        for (String trainName : trainsToMove) {
+            Train train = this.trains.get(trainName);
+            
+            // Skip trains who already exited
+            if (!train.isInCorridor()) {
+                continue;
+            }
+            // same section deadlock
             if (trainsHeadingFor.get(train.nextSection()) > 1) {
                 continue;
             }
+
             if (this.transitions.get(train.nextTransitionName()).fire()) {
                 train.proceed();
                 trainsMoved += 1;
