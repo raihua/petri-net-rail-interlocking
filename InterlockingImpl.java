@@ -315,6 +315,18 @@ public class InterlockingImpl implements Interlocking {
         }
 
         int trainsMoved = 0;
+
+        for (String trainName : trainsToMove) {
+            Train train = this.trains.get(trainName);
+
+            if (train.atDestination()) {
+                if (this.transitions.get(train.nextTransitionName()).fire()) {
+                    train.proceed();
+                    trainsMoved += 1;
+                }
+            }
+        }
+
         HashMap<Integer, Integer> trainsHeadingFor = new HashMap<>();
 
         ArrayList<Train> canMove = new ArrayList<>();
@@ -328,7 +340,7 @@ public class InterlockingImpl implements Interlocking {
             }
         }
 
-        //  Fire transitions and skip any two heading for the same section
+        // Fire transitions and skip any two heading for the same section
         for (Train train : canMove) {
             if (trainsHeadingFor.get(train.nextSection()) > 1) {
                 continue;

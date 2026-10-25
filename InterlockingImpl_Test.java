@@ -166,10 +166,11 @@ public class InterlockingImpl_Test {
 
         int moved = program.moveTrains(new String[] { "Train300", "Train301", "Train302" });
         
-        assertEquals(0, moved);
-        assertEquals(4, program.getTrain("Train300"));
-        assertEquals(3, program.getTrain("Train301"));
-        assertEquals(7, program.getTrain("Train302"));
-        assertEquals("Train301", program.getSection(3));
+        assertEquals(3, moved);
+        assertEquals(-1, program.getTrain("Train300"));
+        assertEquals(-1, program.getTrain("Train301"));
+        assertEquals(3, program.getTrain("Train302"));
+        assertEquals("Train302", program.getSection(3));
+        assertNull(program.getSection(11));
     }
 }
