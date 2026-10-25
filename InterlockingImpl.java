@@ -270,8 +270,11 @@ public class InterlockingImpl implements Interlocking {
 
     @Override
     public int getTrain(String trainName) throws IllegalArgumentException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getTrain'");
+        if (!this.trainNameToIntCurrent.containsKey(trainName)) {
+            throw new IllegalArgumentException();
+        }
+
+        return this.trainNameToIntCurrent.get(trainName);
     }
 }
 

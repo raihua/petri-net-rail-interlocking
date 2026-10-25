@@ -38,4 +38,13 @@ public class InterlockingImpl_Test {
         String trainName = program.getSection(1);
         assertEquals("Train329", trainName);
     }
+
+    @Test 
+    public void getTrain_correctTrack() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train329", 1, 9);
+        int section = program.getTrain("Train329");
+        assertEquals(1, section);
+
+    }
 }
