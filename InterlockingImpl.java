@@ -297,11 +297,13 @@ public class InterlockingImpl implements Interlocking {
 
     @Override
     public int getTrain(String trainName) throws IllegalArgumentException {
-        if (!this.trainNameToIntCurrent.containsKey(trainName)) {
-            throw new IllegalArgumentException();
-        }
+        Train train = this.trains.get(trainName);
 
-        return this.trainNameToIntCurrent.get(trainName);
+        if (train == null) {
+            throw new IllegalArgumentException("Train " + trainName + " does not exist.");
+        }
+        
+        return train.currentSection();
     }
 }
 
