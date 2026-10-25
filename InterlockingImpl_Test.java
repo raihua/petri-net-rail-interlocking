@@ -122,11 +122,23 @@ public class InterlockingImpl_Test {
 
     
     @Test 
-    public void Section01InterlockingImplTestingFinal() {
+    public void testcase010() {
         InterlockingImpl program = new InterlockingImpl();
         program.addTrain("Train486", 9,2);
         program.moveTrains(new String[]{"Train486"});
         program.moveTrains(new String[]{"Train486"});
         program.moveTrains(new String[]{"Train486"});
+    }
+
+    @Test 
+    public void testcase005() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train465", 4,3);
+        program.addTrain("Train466", 1,9);
+        program.addTrain("Train467", 10,2);
+        program.moveTrains(new String[]{"Train467"});
+        program.addTrain("Train468", 3,11);
+        program.addTrain("Train469", 11, 3);
+        program.moveTrains(new String[]{"Train465", "Train466", "Train467", "Train468", "Train469"});
     }
 }
