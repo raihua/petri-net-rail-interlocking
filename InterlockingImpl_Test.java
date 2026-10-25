@@ -119,4 +119,14 @@ public class InterlockingImpl_Test {
         program.addTrain("Train129", 1,9);
         program.moveTrains(new String[]{"Train324", "Train129"});
     }
+
+    
+    @Test 
+    public void Section01InterlockingImplTestingFinal() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train486", 9,2);
+        program.moveTrains(new String[]{"Train486"});
+        program.moveTrains(new String[]{"Train486"});
+        program.moveTrains(new String[]{"Train486"});
+    }
 }
