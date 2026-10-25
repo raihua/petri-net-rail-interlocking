@@ -278,8 +278,39 @@ public class InterlockingImpl implements Interlocking {
 
     @Override
     public int moveTrains(String[] trainNames) throws IllegalArgumentException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'moveTrains'");
+        if (trainNames == null) {
+            throw new IllegalArgumentException("Train names cannot be null.");
+        }
+
+        ArrayList<String> trainsToMove = new ArrayList<>();
+
+        for (String trainName: trainNames) {
+            Train existing = this.trains.get(trainName);
+            
+            if (existing == null) {
+                throw new IllegalArgumentException("Train " + trainName + " does not exist");
+            }
+
+            if (!existing.isInCorridor()) {
+                throw new IllegalArgumentException("Train " + trainName + " is not in the railway corridor.");
+            }
+
+            trainsToMove.add(trainName);
+        }
+
+        int trainsMoved = 0;
+        for (String trainName: trainsToMove) {
+            Train train = this.trains.get(trainName);
+            
+            Transition next = this.transitions.get(train.nextTransitionName());
+
+            if (next.fire()) {
+                train.proceed();
+                trainsMoved += 1;
+            }
+        }
+
+        return trainsMoved;
     }
 
     @Override
@@ -287,7 +318,7 @@ public class InterlockingImpl implements Interlocking {
         if (trackSection < 1 && trackSection > 11) {
             throw new IllegalArgumentException("Track section " + trackSection + " does not exist.");
         }
-        
+
         for (Train t: this.trains.values()) {
             if (t.currentSection() == trackSection) {
                 return t.name;
@@ -336,7 +367,7 @@ class Train {
 
     public void proceed() {
         if (atDestination()) {
-            this.position -= 1;
+            this.position = -1;
         } else {
             this.position += 1;
         }

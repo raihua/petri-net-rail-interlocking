@@ -63,4 +63,49 @@ public class InterlockingImpl_Test {
         int[] route = InterlockingImpl.findRoute(1, 3);
         assertEquals(null, route);
     }
+
+    @Test 
+    public void moveTrains_success_1() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train329", 1, 9);
+        
+        String[] trains = new String[]{"Train329"};
+        int trainsMoved = program.moveTrains(trains);
+
+        assertEquals(1, trainsMoved);
+    }
+    
+    @Test (expected = IllegalArgumentException.class)
+    public void moveTrains_failed_alreadyExitedCorridor() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train329", 1, 9);
+        
+        String[] trains = new String[]{"Train329"};
+        program.moveTrains(trains);
+        program.moveTrains(trains);
+        program.moveTrains(trains);
+        program.moveTrains(trains);
+    }
+
+    @Test (expected = IllegalArgumentException.class)
+    public void moveTrains_failed_doesNotExist() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train329", 1, 9);
+        program.addTrain("Train341", 3,4);
+        
+        String[] trains = new String[]{"TrainPooPoo", "Train341"};
+        program.moveTrains(trains);
+    }
+    
+    @Test 
+    public void moveTrains_success_2() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train329", 1, 9);
+        program.addTrain("Train341", 3,4);
+        
+        String[] trains = new String[]{"Train329", "Train341"};
+        int trainsMoved = program.moveTrains(trains);
+
+        assertEquals(2, trainsMoved);
+    }
 }
