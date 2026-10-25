@@ -17,7 +17,7 @@ public class InterlockingImpl implements Interlocking {
             // North Routes
             { 4, 3 },
             { 9, 6, 2 },
-            { 9, 5, 2 },
+            { 9, 5, 1 },
             { 10, 6, 2 },
             { 11, 7, 3 },
     };
@@ -123,6 +123,7 @@ public class InterlockingImpl implements Interlocking {
         T_9to6_N.addInputArc(F6);
         T_9to6_N.addOutputArc(F9);
         T_9to6_N.addOutputArc(P6_N);
+        this.transitions.put(T_9to6_N.name, T_9to6_N);
 
         Transition T_5to2_N = new Transition("T_5to2_N");
         T_5to2_N.addInputArc(P5_N, 1);

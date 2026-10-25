@@ -125,9 +125,10 @@ public class InterlockingImpl_Test {
     public void testcase010() {
         InterlockingImpl program = new InterlockingImpl();
         program.addTrain("Train486", 9,2);
-        program.moveTrains(new String[]{"Train486"});
-        program.moveTrains(new String[]{"Train486"});
-        program.moveTrains(new String[]{"Train486"});
+        String[] trains = new String[]{"Train486"};
+        program.moveTrains(trains);
+        program.moveTrains(trains);
+        program.moveTrains(trains);
     }
 
     @Test 
@@ -140,5 +141,16 @@ public class InterlockingImpl_Test {
         program.addTrain("Train468", 3,11);
         program.addTrain("Train469", 11, 3);
         program.moveTrains(new String[]{"Train465", "Train466", "Train467", "Train468", "Train469"});
+    }
+
+    @Test 
+    public void moveTrainToSection03TransitionOk25() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train314", 4,3);
+        program.moveTrains(new String[]{"Train314"});
+        program.getTrain("Train314");
+        program.addTrain("Train315", 4,3);
+        program.getTrain("Train315");
+        program.moveTrains(new String[]{"Train314", "Train315"});
     }
 }
