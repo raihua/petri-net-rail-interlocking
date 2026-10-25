@@ -325,7 +325,7 @@ public class InterlockingImpl implements Interlocking {
                 trainsMoved += 1;
             }
         }
-        
+
         return trainsMoved;
     }
 
@@ -368,7 +368,6 @@ class Train {
         this.direction = direction;
         this.route = route;
         this.position = 0;
-        this.hasWaited = false;
     }
 
     public boolean isInCorridor() {
