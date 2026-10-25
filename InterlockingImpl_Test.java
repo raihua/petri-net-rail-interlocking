@@ -85,6 +85,7 @@ public class InterlockingImpl_Test {
         program.moveTrains(trains);
         program.moveTrains(trains);
         program.moveTrains(trains);
+        program.moveTrains(trains);
     }
 
     @Test (expected = IllegalArgumentException.class)

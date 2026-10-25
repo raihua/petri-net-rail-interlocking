@@ -284,9 +284,9 @@ public class InterlockingImpl implements Interlocking {
 
         ArrayList<String> trainsToMove = new ArrayList<>();
 
-        for (String trainName: trainNames) {
+        for (String trainName : trainNames) {
             Train existing = this.trains.get(trainName);
-            
+
             if (existing == null) {
                 throw new IllegalArgumentException("Train " + trainName + " does not exist");
             }
@@ -299,14 +299,19 @@ public class InterlockingImpl implements Interlocking {
         }
 
         int trainsMoved = 0;
-        for (String trainName: trainsToMove) {
+        for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
-            
-            Transition next = this.transitions.get(train.nextTransitionName());
 
-            if (next.fire()) {
-                train.proceed();
-                trainsMoved += 1;
+            if (train.atDestination() && !train.hasWaited) {
+                train.hasWaited = true;
+            } else {
+
+                Transition next = this.transitions.get(train.nextTransitionName());
+
+                if (next.fire()) {
+                    train.proceed();
+                    trainsMoved += 1;
+                }
             }
         }
 
@@ -319,7 +324,7 @@ public class InterlockingImpl implements Interlocking {
             throw new IllegalArgumentException("Track section " + trackSection + " does not exist.");
         }
 
-        for (Train t: this.trains.values()) {
+        for (Train t : this.trains.values()) {
             if (t.currentSection() == trackSection) {
                 return t.name;
             }
@@ -335,7 +340,7 @@ public class InterlockingImpl implements Interlocking {
         if (train == null) {
             throw new IllegalArgumentException("Train " + trainName + " does not exist.");
         }
-        
+
         return train.currentSection();
     }
 }
@@ -345,12 +350,14 @@ class Train {
     String direction;
     int[] route;
     int position;
+    boolean hasWaited;
 
     Train(String name, String direction, int[] route) {
         this.name = name;
         this.direction = direction;
         this.route = route;
         this.position = 0;
+        this.hasWaited = false;
     }
 
     public boolean isInCorridor() {
