@@ -118,6 +118,12 @@ public class InterlockingImpl implements Interlocking {
         T_9to5_N.addOutputArc(P5_N, 1);
         this.transitions.put(T_9to5_N.name, T_9to5_N);
 
+        Transition T_9to6_N = new Transition("T_9to6_N");
+        T_9to6_N.addInputArc(P9_N);
+        T_9to6_N.addInputArc(F6);
+        T_9to6_N.addOutputArc(F9);
+        T_9to6_N.addOutputArc(P6_N);
+
         Transition T_5to2_N = new Transition("T_5to2_N");
         T_5to2_N.addInputArc(P5_N, 1);
         T_5to2_N.addInputArc(F2, 1);
