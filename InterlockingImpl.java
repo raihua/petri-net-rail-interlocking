@@ -320,7 +320,7 @@ public class InterlockingImpl implements Interlocking {
 
     @Override
     public String getSection(int trackSection) throws IllegalArgumentException {
-        if (trackSection < 1 && trackSection > 11) {
+        if (trackSection < 1 || trackSection > 11) {
             throw new IllegalArgumentException("Track section " + trackSection + " does not exist.");
         }
 
