@@ -6,8 +6,7 @@ import java.util.Set;
 
 public class InterlockingImpl implements Interlocking {
     HashMap<String, Transition> transitions;
-    HashMap<String, Integer> trainNameToIntCurrent;
-    HashMap<String, Integer> trainNameToIntDestination;
+    HashMap<String, Train> trains;
 
     static final int[][] ROUTES = {
             // South Routes
@@ -32,8 +31,7 @@ public class InterlockingImpl implements Interlocking {
     }
 
     InterlockingImpl() {
-        this.trainNameToIntCurrent = new HashMap<>();
-        this.trainNameToIntDestination = new HashMap<>();
+        this.trains = new HashMap<>();
         this.transitions = new HashMap<>();
         buildPetriNet();
     }
@@ -239,11 +237,13 @@ public class InterlockingImpl implements Interlocking {
     @Override
     public void addTrain(String trainName, int entryTrackSection, int destinationTrackSection)
             throws IllegalArgumentException, IllegalStateException {
-        if (this.trainNameToIntCurrent.containsKey(trainName)) {
-            throw new IllegalArgumentException();
+
+        Train existing = this.trains.get(trainName);
+        if (existing != null && existing.isInCorridor()) {
+            throw new IllegalArgumentException("Train name " + trainName + " is already in use.");
         }
 
-        // Find entry transition to fire
+        // Determine trains direction
         String direction = "";
         ArrayList<Integer> southEntryTrackSections = new ArrayList<Integer>(
                 Arrays.asList(1, 3));
@@ -263,18 +263,17 @@ public class InterlockingImpl implements Interlocking {
                     + " to destination " + destinationTrackSection + ".");
         }
 
+        // Find entry transition to fire
         String entryIntString = Integer.toString(entryTrackSection);
         String entryTransitionName = "T_" + "in" + entryIntString + "_" + direction;
         Transition entryTransition = this.transitions.get(entryTransitionName);
 
-        boolean enteredSuccessfully = entryTransition.fire();
-        if (!enteredSuccessfully) {
+        // Check and fire
+        if (!entryTransition.fire()) {
             throw new IllegalStateException("Train section already occupied.");
         }
-        this.trainNameToIntCurrent.put(trainName, entryTrackSection);
 
-        this.trainNameToIntDestination.put(trainName, destinationTrackSection);
-
+        this.trains.put(trainName, new Train(trainName, direction, route));
     }
 
     @Override
