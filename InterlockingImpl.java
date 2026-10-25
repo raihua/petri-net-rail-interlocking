@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 public class InterlockingImpl implements Interlocking {
@@ -257,7 +258,14 @@ public class InterlockingImpl implements Interlocking {
     @Override
     public String getSection(int trackSection) throws IllegalArgumentException {
         // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getSection'");
+        
+        for (Map.Entry<String, Integer> entry: this.trainNameToIntCurrent.entrySet()) {
+            if (entry.getValue() == trackSection) {
+                return entry.getKey();
+            }
+        }
+
+        return null;
     }
 
     @Override

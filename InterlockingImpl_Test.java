@@ -1,3 +1,5 @@
+import static org.junit.Assert.assertEquals;
+
 import org.junit.Test;
 
 public class InterlockingImpl_Test {
@@ -27,5 +29,13 @@ public class InterlockingImpl_Test {
         InterlockingImpl program = new InterlockingImpl();
         program.addTrain("Train329", 1, 9);
         program.addTrain("Train330", 1, 9);
+    }
+
+    @Test 
+    public void getSection_returnsTrainOccupying() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train329", 1, 9);
+        String trainName = program.getSection(1);
+        assertEquals("Train329", trainName);
     }
 }
