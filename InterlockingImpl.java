@@ -302,20 +302,17 @@ public class InterlockingImpl implements Interlocking {
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
 
-            if (train.atDestination() && !train.hasWaited) {
-                train.hasWaited = true;
-            } else {
+            Transition next = this.transitions.get(train.nextTransitionName());
 
-                Transition next = this.transitions.get(train.nextTransitionName());
-
-                if (next.fire()) {
-                    train.proceed();
-                    trainsMoved += 1;
-                }
+            if (next.fire()) {
+                train.proceed();
+                trainsMoved += 1;
             }
         }
+    }
 
-        return trainsMoved;
+    return trainsMoved;
+
     }
 
     @Override
@@ -350,7 +347,6 @@ class Train {
     String direction;
     int[] route;
     int position;
-    boolean hasWaited;
 
     Train(String name, String direction, int[] route) {
         this.name = name;
