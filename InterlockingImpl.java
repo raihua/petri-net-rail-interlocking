@@ -300,19 +300,24 @@ public class InterlockingImpl implements Interlocking {
             trainsToMove.add(trainName);
         }
 
+        HashMap<Integer, Integer> trainsHeadingFor = new HashMap<>();
+        for (String trainName : trainsToMove) {
+            Train train = this.trains.get(trainName);
+            
+            trainsHeadingFor.merge(train.nextSection(), 1, Integer::sum);
+        }
+
         int trainsMoved = 0;
-        ArrayList<Train> exiting = new ArrayList<>();
 
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
 
-            // Trains at destination must wait for others to move
-            if (train.atDestination()) {
-                exiting.add(train);
+            Transition next = this.transitions.get(train.nextTransitionName());
+
+            // Skip if they target same next section
+            if (trainsHeadingFor.get(train.nextSection()) > 1) {
                 continue;
             }
-
-            Transition next = this.transitions.get(train.nextTransitionName());
 
             if (next.fire()) {
                 train.proceed();
@@ -320,17 +325,8 @@ public class InterlockingImpl implements Interlocking {
             }
         }
 
-        for (Train train : exiting) {
-            Transition exit = this.transitions.get(train.nextTransitionName());
-            if (exit.fire()) {
-                train.proceed();
-                trainsMoved += 1;
-            }
-        }
-
         return trainsMoved;
     }
-
 
     @Override
     public String getSection(int trackSection) throws IllegalArgumentException {
@@ -382,6 +378,14 @@ class Train {
 
     public int currentSection() {
         return isInCorridor() ? this.route[this.position] : -1;
+    }
+
+    public int nextSection() {
+        int next = this.position + 1;
+        if (this.position < 0 || next >= this.route.length) {
+            return -1;
+        }
+        return this.route[next];
     }
 
     public void proceed() {

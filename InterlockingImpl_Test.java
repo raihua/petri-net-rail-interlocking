@@ -125,10 +125,10 @@ public class InterlockingImpl_Test {
     public void testcase010() {
         InterlockingImpl program = new InterlockingImpl();
         program.addTrain("Train486", 9,2);
-        String[] trains = new String[]{"Train486"};
-        program.moveTrains(trains);
-        program.moveTrains(trains);
-        program.moveTrains(trains);
+        program.moveTrains(new String[]{"Train486"});
+        program.addTrain("Train487", 9,2);
+        program.addTrain("Train488", 10,2);
+        program.moveTrains(new String[]{"Train486", "Train487", "Train488"});
     }
 
     @Test 
@@ -148,9 +148,11 @@ public class InterlockingImpl_Test {
         InterlockingImpl program = new InterlockingImpl();
         program.addTrain("Train314", 4,3);
         program.moveTrains(new String[]{"Train314"});
-        program.getTrain("Train314");
+        int s = program.getTrain("Train314");
         program.addTrain("Train315", 4,3);
-        program.getTrain("Train315");
+        int ss = program.getTrain("Train315");
         program.moveTrains(new String[]{"Train314", "Train315"});
+        int sss = program.getTrain("Train314");
+        int ssss = program.getTrain("Train315");
     }
 }
