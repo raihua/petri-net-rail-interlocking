@@ -109,4 +109,14 @@ public class InterlockingImpl_Test {
 
         assertEquals(2, trainsMoved);
     }
+
+    @Test 
+    public void moveTrains_moveTrain324_addTrain129_between() {
+        InterlockingImpl program = new InterlockingImpl();
+        program.addTrain("Train324", 3, 4);
+        
+        program.moveTrains(new String[]{"Train324"});
+        program.addTrain("Train129", 1,9);
+        program.moveTrains(new String[]{"Train324", "Train129"});
+    }
 }
