@@ -526,14 +526,22 @@ class Transition extends Node {
 
     /** Checks if there are enought tokens in input arcs to fire */
     public boolean isEnabled() {
-        Set<Place> inputPlaces = inputArcs.keySet();
-
-        for (Place p : inputPlaces) {
+        for (Place p : inputArcs.keySet()) {
             if (p.tokenCount < inputArcs.get(p)) {
                 return false;
             }
         }
 
+        return true;
+    }
+
+    /** Like isEnabled, but ignores the given place like the target section's free place). */
+    public boolean isEnabledIgnoring(String placeName) {
+        for (Place p : inputArcs.keySet()) {
+            if (!p.name.equals(placeName) && p.tokenCount < inputArcs.get(p)) {
+                return false;
+            }
+        }
         return true;
     }
 
