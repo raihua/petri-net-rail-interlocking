@@ -299,12 +299,28 @@ public class InterlockingImpl implements Interlocking {
         }
 
         int trainsMoved = 0;
+        ArrayList<Train> exiting = new ArrayList<>();
+
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
+
+            // Trains at destination must wait for others to move
+            if (train.atDestination()) {
+                exiting.add(train);
+                continue;
+            }
 
             Transition next = this.transitions.get(train.nextTransitionName());
 
             if (next.fire()) {
+                train.proceed();
+                trainsMoved += 1;
+            }
+        }
+
+        for (Train train : exiting) {
+            Transition exit = this.transitions.get(train.nextTransitionName());
+            if (exit.fire()) {
                 train.proceed();
                 trainsMoved += 1;
             }
