@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -22,7 +23,6 @@ public class InterlockingImpl implements Interlocking {
             // North Routes
             { 4, 3 },
             { 9, 6, 2 },
-            { 9, 5, 1 },
             { 10, 6, 2 },
             { 11, 7, 3 },
     };
@@ -142,26 +142,13 @@ public class InterlockingImpl implements Interlocking {
         T_in9_N.addOutputArc(P9_N, 1);
         this.transitions.put(T_in9_N.name, T_in9_N);
 
-        Transition T_9to5_N = new Transition("T_9to5_N");
-        T_9to5_N.addInputArc(F5, 1);
-        T_9to5_N.addInputArc(P9_N, 1);
-        T_9to5_N.addOutputArc(F9, 1);
-        T_9to5_N.addOutputArc(P5_N, 1);
-        this.transitions.put(T_9to5_N.name, T_9to5_N);
-
         Transition T_9to6_N = new Transition("T_9to6_N");
         T_9to6_N.addInputArc(P9_N);
+        T_9to6_N.addInputArc(F1F6);
         T_9to6_N.addInputArc(F6);
         T_9to6_N.addOutputArc(F9);
         T_9to6_N.addOutputArc(P6_N);
         this.transitions.put(T_9to6_N.name, T_9to6_N);
-
-        Transition T_5to2_N = new Transition("T_5to2_N");
-        T_5to2_N.addInputArc(P5_N, 1);
-        T_5to2_N.addInputArc(F2, 1);
-        T_5to2_N.addOutputArc(F5, 1);
-        T_5to2_N.addOutputArc(P2_N, 1);
-        this.transitions.put(T_5to2_N.name, T_5to2_N);
 
         Transition T_out2_N = new Transition("T_out2_N");
         T_out2_N.addInputArc(P2_N, 1);
@@ -248,7 +235,6 @@ public class InterlockingImpl implements Interlocking {
 
         Transition T_out4_S = new Transition("T_out4_S");
         T_out4_S.addInputArc(P4_S, 1);
-        T_out4_S.addOutputArc(F1F6, 2);
         T_out4_S.addOutputArc(F4, 1);
         this.transitions.put(T_out4_S.name, T_out4_S);
 
@@ -312,7 +298,7 @@ public class InterlockingImpl implements Interlocking {
             throw new IllegalArgumentException("Train names cannot be null.");
         }
 
-        ArrayList<String> trainsToMove = new ArrayList<>();
+        LinkedHashSet<String> trainsToMove = new LinkedHashSet<>();
 
         for (String trainName : trainNames) {
             Train existing = this.trains.get(trainName);
