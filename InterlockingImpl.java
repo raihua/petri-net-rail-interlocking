@@ -9,7 +9,7 @@ import java.util.Set;
 public class InterlockingImpl implements Interlocking {
     HashMap<String, Transition> transitions;
     HashMap<String, Train> trains;
-    
+
     // Entry sections, grouped by the direction trains travel after entering.
     static final Set<Integer> SOUTH_ENTRY_SECTIONS = Set.of(1, 3);
     static final Set<Integer> NORTH_ENTRY_SECTIONS = Set.of(4, 9, 10, 11);
@@ -314,31 +314,26 @@ public class InterlockingImpl implements Interlocking {
             trainsToMove.add(trainName);
         }
 
-        // Check for trains with same next section
+        int trainsMoved = 0;
         HashMap<Integer, Integer> trainsHeadingFor = new HashMap<>();
 
+        ArrayList<Train> canMove = new ArrayList<>();
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
-
-            // Key - next section, value - sum up
-            trainsHeadingFor.merge(train.nextSection(), 1, Integer::sum);
+            if (train.isInCorridor()
+                    && this.transitions.get(train.nextTransitionName()).isEnabled()) {
+                canMove.add(train);
+                // Key - next section, value - sum up
+                trainsHeadingFor.merge(train.nextSection(), 1, Integer::sum);
+            }
         }
 
-
-        // Firing each trains transition
-        int trainsMoved = 0;
-        for (String trainName : trainsToMove) {
-            Train train = this.trains.get(trainName);
-
-            Transition next = this.transitions.get(train.nextTransitionName());
-
-            // Skip if they target same next section
+        //  Fire transitions and skip any two heading for the same section
+        for (Train train : canMove) {
             if (trainsHeadingFor.get(train.nextSection()) > 1) {
                 continue;
             }
-
-            // Fire then increment train's position index
-            if (next.fire()) {
+            if (this.transitions.get(train.nextTransitionName()).fire()) {
                 train.proceed();
                 trainsMoved += 1;
             }
@@ -374,7 +369,7 @@ public class InterlockingImpl implements Interlocking {
     }
 }
 
-/*** Train records  */
+/*** Train records */
 class Train {
     String name;
     String direction;
@@ -427,7 +422,7 @@ class Train {
     }
 }
 
-/** Node introduces a common type for Place and Transition.*/
+/** Node introduces a common type for Place and Transition. */
 class Node {
     String name;
 
@@ -489,7 +484,7 @@ class Transition extends Node {
     /**
      * Add input arc from place to this transition with weight.
      * 
-     * @param place the place to connect to this transition
+     * @param place  the place to connect to this transition
      * @param weight the weight to activate transition
      */
     public void addInputArc(Place place, Integer weight) {
@@ -504,7 +499,7 @@ class Transition extends Node {
     /**
      * Add output arc from this transition to place with weight.
      * 
-     * @param place the place for the transition to connect to
+     * @param place  the place for the transition to connect to
      * @param weight the weight to activate transition
      */
     public void addOutputArc(Place place, Integer weight) {
