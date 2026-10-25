@@ -308,13 +308,35 @@ public class InterlockingImpl implements Interlocking {
 
 class Train {
     String name;
-    int entryTrackSection;
-    int destinationTrackSection;
+    String direction;
+    int[] route;
+    int position;
 
-    Train(String name, int entryTrackSection, int destinationTrackSection) {
+    Train(String name, String direction, int[] route) {
         this.name = name;
-        this.entryTrackSection = entryTrackSection;
-        this.destinationTrackSection = destinationTrackSection;
+        this.direction = direction;
+        this.route = route;
+        this.position = 0;
+    }
+
+    public boolean isInCorridor() {
+        return this.position != -1;
+    }
+
+    public boolean atDestination() {
+        return this.position == this.route.length - 1;
+    }
+
+    public int currentSection() {
+        return isInCorridor() ? this.route[this.position] : -1;
+    }
+
+    public void proceed() {
+        if (atDestination()) {
+            this.position -= 1;
+        } else {
+            this.position += 1;
+        }
     }
 }
 
