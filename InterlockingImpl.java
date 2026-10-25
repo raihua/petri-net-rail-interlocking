@@ -9,6 +9,27 @@ public class InterlockingImpl implements Interlocking {
     HashMap<String, Integer> trainNameToIntCurrent;
     HashMap<String, Integer> trainNameToIntDestination;
 
+    static final int[][] ROUTES = {
+            // South Routes
+            { 1, 5, 9 },
+            { 1, 5, 8 },
+            { 3, 4 },
+            { 3, 7, 11 },
+            // North Routes
+            { 4, 3 },
+            { 9, 5, 2 },
+            { 10, 6, 2 },
+            { 11, 7, 3 },
+    };
+
+    static int[] findRoute(int entryTrackSection, int destinationTrackSection) {
+        for (int[] route : ROUTES) {
+            if (route[0] == entryTrackSection && route[route.length - 1] == destinationTrackSection) {
+                return route;
+            }
+        }
+        return null;
+    }
 
     InterlockingImpl() {
         this.trainNameToIntCurrent = new HashMap<>();
@@ -31,7 +52,7 @@ public class InterlockingImpl implements Interlocking {
         Place P5_S = new Place("P5_S", 0);
         Place P5_N = new Place("P5_N", 0);
         Place F5 = new Place("F5", 1);
-        Place P6_N = new Place("P6_N",0);
+        Place P6_N = new Place("P6_N", 0);
         Place F6 = new Place("F6", 1);
         Place P7_S = new Place("P7_S", 0);
         Place P7_N = new Place("P7_N", 0);
@@ -75,7 +96,7 @@ public class InterlockingImpl implements Interlocking {
         T_out9_S.addOutputArc(F9, 1);
         this.transitions.put(T_out9_S.name, T_out9_S);
 
-        Transition T_5to8_S = new Transition("T_5to8_S"); 
+        Transition T_5to8_S = new Transition("T_5to8_S");
         T_5to8_S.addInputArc(F8, 1);
         T_5to8_S.addInputArc(P5_S, 1);
         T_5to8_S.addOutputArc(P8_S, 1);
@@ -94,7 +115,7 @@ public class InterlockingImpl implements Interlocking {
 
         Transition T_9to5_N = new Transition("T_9to5_N");
         T_9to5_N.addInputArc(F5, 1);
-        T_9to5_N.addInputArc(P9_N,1);
+        T_9to5_N.addInputArc(P9_N, 1);
         T_9to5_N.addOutputArc(F9, 1);
         T_9to5_N.addOutputArc(P5_N, 1);
         this.transitions.put(T_9to5_N.name, T_9to5_N);
@@ -188,7 +209,7 @@ public class InterlockingImpl implements Interlocking {
         T_3to4_S.addInputArc(F4, 1);
         T_3to4_S.addInputArc(F1F6, 2);
         T_3to4_S.addInputArc(P3_S, 1);
-        T_3to4_S.addOutputArc(L_3_11, 1);   
+        T_3to4_S.addOutputArc(L_3_11, 1);
         T_3to4_S.addOutputArc(F3, 1);
         T_3to4_S.addOutputArc(P4_S, 1);
         this.transitions.put(T_3to4_S.name, T_3to4_S);
@@ -218,34 +239,41 @@ public class InterlockingImpl implements Interlocking {
     @Override
     public void addTrain(String trainName, int entryTrackSection, int destinationTrackSection)
             throws IllegalArgumentException, IllegalStateException {
-                if (this.trainNameToIntCurrent.containsKey(trainName)) {
-                    throw new IllegalArgumentException();
-                }
+        if (this.trainNameToIntCurrent.containsKey(trainName)) {
+            throw new IllegalArgumentException();
+        }
 
-                // Find entry transition to fire
-                String direction = "";
-                ArrayList<Integer> southEntryTrackSections = new ArrayList<Integer>(
-                    Arrays.asList(1, 3));
-                ArrayList<Integer> northEntryTrackSections = new ArrayList<Integer>(
-                    Arrays.asList(4, 9, 10, 11));
-                
-                if (southEntryTrackSections.contains(entryTrackSection)) {
-                    direction = "S";
-                } else if (northEntryTrackSections.contains(entryTrackSection)) {
-                    direction = "N";
-                }
+        // Find entry transition to fire
+        String direction = "";
+        ArrayList<Integer> southEntryTrackSections = new ArrayList<Integer>(
+                Arrays.asList(1, 3));
+        ArrayList<Integer> northEntryTrackSections = new ArrayList<Integer>(
+                Arrays.asList(4, 9, 10, 11));
 
-                String entryIntString = Integer.toString(entryTrackSection);
-                String entryTransitionName = "T_" + "in" + entryIntString + "_" + direction; 
-                Transition entryTransition = this.transitions.get(entryTransitionName);
-                
-                boolean enteredSuccessfully = entryTransition.fire();
-                if (!enteredSuccessfully) {
-                    throw new IllegalStateException("Train section already occupied.");
-                }
-                this.trainNameToIntCurrent.put(trainName, entryTrackSection);
+        if (southEntryTrackSections.contains(entryTrackSection)) {
+            direction = "S";
+        } else if (northEntryTrackSections.contains(entryTrackSection)) {
+            direction = "N";
+        }
 
-                this.trainNameToIntDestination.put(trainName, destinationTrackSection);
+        // Get route
+        int[] route = findRoute(entryTrackSection, destinationTrackSection);
+        if (route == null) {
+            throw new IllegalArgumentException("No valid path from entry " + entryTrackSection
+                    + " to destination " + destinationTrackSection + ".");
+        }
+
+        String entryIntString = Integer.toString(entryTrackSection);
+        String entryTransitionName = "T_" + "in" + entryIntString + "_" + direction;
+        Transition entryTransition = this.transitions.get(entryTransitionName);
+
+        boolean enteredSuccessfully = entryTransition.fire();
+        if (!enteredSuccessfully) {
+            throw new IllegalStateException("Train section already occupied.");
+        }
+        this.trainNameToIntCurrent.put(trainName, entryTrackSection);
+
+        this.trainNameToIntDestination.put(trainName, destinationTrackSection);
 
     }
 
@@ -258,8 +286,8 @@ public class InterlockingImpl implements Interlocking {
     @Override
     public String getSection(int trackSection) throws IllegalArgumentException {
         // TODO Auto-generated method stub
-        
-        for (Map.Entry<String, Integer> entry: this.trainNameToIntCurrent.entrySet()) {
+
+        for (Map.Entry<String, Integer> entry : this.trainNameToIntCurrent.entrySet()) {
             if (entry.getValue() == trackSection) {
                 return entry.getKey();
             }
@@ -333,7 +361,7 @@ class Place extends Node {
         if (tokenCount < 0) {
             throw new IllegalArgumentException("Arg Error: token count cannot be negative");
         }
-        
+
         if (this.tokenCount - tokenCount < 0) {
             throw new IllegalArgumentException("State Error: place doesn't have enough tokens to consume");
         }
@@ -352,7 +380,6 @@ class Transition extends Node {
         this.inputArcs = new HashMap<Place, Integer>();
         this.outputArcs = new HashMap<Place, Integer>();
     }
-
 
     public void addInputArc(Place place) {
         this.inputArcs.put(place, 1);
@@ -395,7 +422,6 @@ class Transition extends Node {
         }
 
         Set<Place> outputPlaces = outputArcs.keySet();
-
 
         for (Place p : outputPlaces) {
             int pWeight = outputArcs.get(p);
