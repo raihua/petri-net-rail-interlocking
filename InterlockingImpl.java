@@ -340,18 +340,6 @@ class Train {
     }
 }
 
-class Section {
-    Place northPlace;
-    Place southPlace;
-    Place freePlace;
-
-    Section(Place northPlace, Place southPlace, Place freePlace) {
-        this.northPlace = northPlace;
-        this.southPlace = southPlace;
-        this.freePlace = freePlace;
-    }
-}
-
 class Node {
     String name;
 
