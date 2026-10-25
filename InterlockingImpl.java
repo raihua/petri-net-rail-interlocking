@@ -1,12 +1,17 @@
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 
+/**
+ * Interlocking Implementation of assignment Interlocking interface.
+ */
 public class InterlockingImpl implements Interlocking {
     HashMap<String, Transition> transitions;
     HashMap<String, Train> trains;
+    
+    // Entry sections, grouped by the direction trains travel after entering.
+    static final Set<Integer> SOUTH_ENTRY_SECTIONS = Set.of(1, 3);
+    static final Set<Integer> NORTH_ENTRY_SECTIONS = Set.of(4, 9, 10, 11);
 
     static final int[][] ROUTES = {
             // South Routes
@@ -22,6 +27,18 @@ public class InterlockingImpl implements Interlocking {
             { 11, 7, 3 },
     };
 
+    InterlockingImpl() {
+        this.trains = new HashMap<>();
+        this.transitions = new HashMap<>();
+        buildPetriNet();
+    }
+
+    /***
+     * {@return the route with matching beginning and exit section}
+     * 
+     * @param entryTrackSection       Integer representing the entry section
+     * @param destinationTrackSection Integer representing the exit section
+     */
     static int[] findRoute(int entryTrackSection, int destinationTrackSection) {
         for (int[] route : ROUTES) {
             if (route[0] == entryTrackSection && route[route.length - 1] == destinationTrackSection) {
@@ -31,13 +48,16 @@ public class InterlockingImpl implements Interlocking {
         return null;
     }
 
-    InterlockingImpl() {
-        this.trains = new HashMap<>();
-        this.transitions = new HashMap<>();
-        buildPetriNet();
-    }
-
+    /** Petri net builder */
     public void buildPetriNet() {
+        /**
+         * Naming conventions
+         * P - place
+         * x - an integer representing a section
+         * F - free place
+         * S - south direction
+         * N - north direction
+         */
         Place P1_S = new Place("P1_S", 0);
         Place F1 = new Place("F1", 1);
         Place P2_N = new Place("P2_N", 0);
@@ -68,6 +88,17 @@ public class InterlockingImpl implements Interlocking {
         Place F11 = new Place("F11", 1);
         Place F1F6 = new Place("F1_F6", 2);
 
+        /***
+         * Naming conventions
+         * T - transition
+         * in - entry
+         * x - an integer representing a section
+         * to - joining from x to y
+         * y - an integer reperesenting a section
+         * S - south direction
+         * N - north direction
+         * out - exit
+         */
         Transition T_in1_S = new Transition("T_in1_S");
         T_in1_S.addInputArc(F1F6, 1);
         T_in1_S.addInputArc(F1, 1);
@@ -241,40 +272,37 @@ public class InterlockingImpl implements Interlocking {
             throws IllegalArgumentException, IllegalStateException {
 
         Train existing = this.trains.get(trainName);
+
         if (existing != null && existing.isInCorridor()) {
             throw new IllegalArgumentException("Train name " + trainName + " is already in use.");
         }
 
-        // Determine trains direction
+        // Determine train's direction
         String direction = "";
-        ArrayList<Integer> southEntryTrackSections = new ArrayList<Integer>(
-                Arrays.asList(1, 3));
-        ArrayList<Integer> northEntryTrackSections = new ArrayList<Integer>(
-                Arrays.asList(4, 9, 10, 11));
 
-        if (southEntryTrackSections.contains(entryTrackSection)) {
+        if (SOUTH_ENTRY_SECTIONS.contains(entryTrackSection)) {
             direction = "S";
-        } else if (northEntryTrackSections.contains(entryTrackSection)) {
+        } else if (NORTH_ENTRY_SECTIONS.contains(entryTrackSection)) {
             direction = "N";
         }
 
-        // Get route
+        // Get train's route
         int[] route = findRoute(entryTrackSection, destinationTrackSection);
         if (route == null) {
             throw new IllegalArgumentException("No valid path from entry " + entryTrackSection
                     + " to destination " + destinationTrackSection + ".");
         }
 
-        // Find entry transition to fire
-        String entryIntString = Integer.toString(entryTrackSection);
-        String entryTransitionName = "T_" + "in" + entryIntString + "_" + direction;
+        // Get entry transition to fire
+        String entryTransitionName = "T_" + "in" + entryTrackSection + "_" + direction;
         Transition entryTransition = this.transitions.get(entryTransitionName);
 
-        // Check and fire
+        // Check and fire entry transition
         if (!entryTransition.fire()) {
             throw new IllegalStateException("Train section already occupied.");
         }
 
+        // Add train record
         this.trains.put(trainName, new Train(trainName, direction, route));
     }
 
@@ -300,15 +328,19 @@ public class InterlockingImpl implements Interlocking {
             trainsToMove.add(trainName);
         }
 
+        // Check for trains with same next section
         HashMap<Integer, Integer> trainsHeadingFor = new HashMap<>();
+
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
-            
+
+            // Key - next section, value - sum up
             trainsHeadingFor.merge(train.nextSection(), 1, Integer::sum);
         }
 
-        int trainsMoved = 0;
 
+        // Firing each trains transition
+        int trainsMoved = 0;
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
 
@@ -319,6 +351,7 @@ public class InterlockingImpl implements Interlocking {
                 continue;
             }
 
+            // Fire then increment train's position index
             if (next.fire()) {
                 train.proceed();
                 trainsMoved += 1;
@@ -355,6 +388,7 @@ public class InterlockingImpl implements Interlocking {
     }
 }
 
+/*** Train records  */
 class Train {
     String name;
     String direction;
@@ -407,6 +441,7 @@ class Train {
     }
 }
 
+/** Node introduces a common type for Place and Transition.*/
 class Node {
     String name;
 
@@ -419,6 +454,7 @@ class Node {
     }
 }
 
+/** Place represents a place in the petri net. */
 class Place extends Node {
     int tokenCount;
 
@@ -448,8 +484,9 @@ class Place extends Node {
 
 }
 
+/** Transition represents a transition in a petri net. */
 class Transition extends Node {
-    HashMap<Place, Integer> inputArcs;
+    HashMap<Place, Integer> inputArcs; // Integer represents arc's weight
     HashMap<Place, Integer> outputArcs;
 
     Transition(String name) {
@@ -458,22 +495,37 @@ class Transition extends Node {
         this.outputArcs = new HashMap<Place, Integer>();
     }
 
+    /** Add place as input arc with weight 1 */
     public void addInputArc(Place place) {
         this.inputArcs.put(place, 1);
     }
 
+    /**
+     * Add input arc from place to this transition with weight.
+     * 
+     * @param place the place to connect to this transition
+     * @param weight the weight to activate transition
+     */
     public void addInputArc(Place place, Integer weight) {
         this.inputArcs.put(place, weight);
     }
 
+    /** Add place as output arc with weight 1 */
     public void addOutputArc(Place place) {
         this.outputArcs.put(place, 1);
     }
 
+    /**
+     * Add output arc from this transition to place with weight.
+     * 
+     * @param place the place for the transition to connect to
+     * @param weight the weight to activate transition
+     */
     public void addOutputArc(Place place, Integer weight) {
         this.outputArcs.put(place, weight);
     }
 
+    /** Checks if there are enought tokens in input arcs to fire */
     public boolean isEnabled() {
         Set<Place> inputPlaces = inputArcs.keySet();
 
@@ -486,6 +538,7 @@ class Transition extends Node {
         return true;
     }
 
+    /** Consume all input arc tokens and add tokens to output arc places */
     public boolean fire() {
         if (!isEnabled()) {
             return false;
@@ -493,6 +546,7 @@ class Transition extends Node {
 
         Set<Place> inputPlaces = inputArcs.keySet();
 
+        // Remove all tokens in input places
         for (Place p : inputPlaces) {
             int pWeight = inputArcs.get(p);
             p.removeTokens(pWeight);
@@ -500,6 +554,7 @@ class Transition extends Node {
 
         Set<Place> outputPlaces = outputArcs.keySet();
 
+        // Add tokens to output places
         for (Place p : outputPlaces) {
             int pWeight = outputArcs.get(p);
             p.addTokens(pWeight);
