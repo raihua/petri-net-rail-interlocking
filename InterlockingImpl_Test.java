@@ -47,4 +47,20 @@ public class InterlockingImpl_Test {
         assertEquals(1, section);
 
     }
+
+    @Test 
+    public void findRoute_valid() {
+        int[] route = InterlockingImpl.findRoute(1, 9);
+        int[] expected = new int[]{1, 5, 9};
+        assertEquals(expected[0], route[0]);
+        assertEquals(expected[1], route[1]);
+        assertEquals(expected[2], route[2]);
+        assertEquals(expected.length, route.length);
+    }
+
+    @Test
+    public void findRoute_invalidIsNull() {
+        int[] route = InterlockingImpl.findRoute(1, 3);
+        assertEquals(null, route);
+    }
 }
