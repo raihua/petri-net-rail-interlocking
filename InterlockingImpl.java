@@ -16,8 +16,8 @@ public class InterlockingImpl implements Interlocking {
             { 3, 7, 11 },
             // North Routes
             { 4, 3 },
-            { 9, 5, 2 },
             { 9, 6, 2 },
+            { 9, 5, 2 },
             { 10, 6, 2 },
             { 11, 7, 3 },
     };
