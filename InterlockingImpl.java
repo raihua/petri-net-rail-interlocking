@@ -325,11 +325,10 @@ public class InterlockingImpl implements Interlocking {
                 trainsMoved += 1;
             }
         }
+        
+        return trainsMoved;
     }
 
-    return trainsMoved;
-
-    }
 
     @Override
     public String getSection(int trackSection) throws IllegalArgumentException {
