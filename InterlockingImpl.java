@@ -338,6 +338,16 @@ class Train {
             this.position += 1;
         }
     }
+
+    public String nextTransitionName() {
+        int current = currentSection();
+
+        if (atDestination()) {
+            return "T_out" + current + "_" + this.direction;
+        }
+
+        return "T_" + current + "to" + this.route[this.position + 1] + "_" + this.direction;
+    }
 }
 
 class Node {
