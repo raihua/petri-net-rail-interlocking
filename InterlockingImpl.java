@@ -284,11 +284,13 @@ public class InterlockingImpl implements Interlocking {
 
     @Override
     public String getSection(int trackSection) throws IllegalArgumentException {
-        // TODO Auto-generated method stub
-
-        for (Map.Entry<String, Integer> entry : this.trainNameToIntCurrent.entrySet()) {
-            if (entry.getValue() == trackSection) {
-                return entry.getKey();
+        if (trackSection < 1 && trackSection > 11) {
+            throw new IllegalArgumentException("Track section " + trackSection + " does not exist.");
+        }
+        
+        for (Train t: this.trains.values()) {
+            if (t.currentSection() == trackSection) {
+                return t.name;
             }
         }
 
