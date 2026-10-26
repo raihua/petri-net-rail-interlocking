@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -329,21 +330,36 @@ public class InterlockingImpl implements Interlocking {
             }
         }
 
+        // Holds trains blocked by more than their next section free place
+        Set<String> blockedThisStep = new HashSet<>();
+
         // Count how many trains are heading to each section
         HashMap<Integer, Integer> trainsHeadingFor = new HashMap<>();
+
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
-            if (train.isInCorridor()) {
+
+            if (!train.isInCorridor()) {
+                continue;
+            }
+            
+            Transition t = this.transitions.get(train.nextTransitionName());
+
+            if (t.isEnabledIgnoring("F" + train.nextSection())) {
                 trainsHeadingFor.merge(train.nextSection(), 1, Integer::sum);
+            } else {
+                // If train is blocked by anything other than its next section free
+                // place
+                blockedThisStep.add(trainName);
             }
         }
 
         // Fire trains in list order
         for (String trainName : trainsToMove) {
             Train train = this.trains.get(trainName);
-            
+
             // Skip trains who already exited
-            if (!train.isInCorridor()) {
+            if (!train.isInCorridor() || blockedThisStep.contains(trainName)) {
                 continue;
             }
             // same section deadlock
@@ -535,7 +551,10 @@ class Transition extends Node {
         return true;
     }
 
-    /** Like isEnabled, but ignores the given place like the target section's free place). */
+    /**
+     * Like isEnabled, but ignores the given place like the target section's free
+     * place).
+     */
     public boolean isEnabledIgnoring(String placeName) {
         for (Place p : inputArcs.keySet()) {
             if (!p.name.equals(placeName) && p.tokenCount < inputArcs.get(p)) {

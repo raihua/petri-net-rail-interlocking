@@ -106,10 +106,8 @@ public class InterlockingImpl_Test {
 
         String[] trains = new String[] { "Train329", "Train341" };
         int trainsMoved = program.moveTrains(trains);
-        int section = program.getTrain("Train341");
-
-        // assertEquals(2, trainsMoved);
-        assertEquals(4, section);
+        int section = program.getTrain("Train341"); // assertEquals(2, trainsMoved);
+        assertEquals(3, section);
     }
 
     @Test
@@ -185,11 +183,11 @@ public class InterlockingImpl_Test {
         program.moveTrains(new String[]{"Train423"});
         program.addTrain("Train424", 11, 3);
         int moved = program.moveTrains(new String[] { "Train420", "Train421", "Train422", "Train423", "Train424" });
-        assertEquals(2, moved);
+        assertEquals(4, moved);
         assertEquals(4, program.getTrain("Train420"));
         assertEquals(5, program.getTrain("Train421"));
         assertEquals(2, program.getTrain("Train422"));
         assertEquals(3, program.getTrain("Train423"));
-        assertEquals(11, program.getTrain("Train424"));
+        assertEquals(7, program.getTrain("Train424"));
     }
 }
